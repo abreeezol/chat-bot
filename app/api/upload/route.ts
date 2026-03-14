@@ -5,6 +5,7 @@ import { Document } from "@langchain/core/documents";
 import { pc } from "@/lib/pinecone";
 import { Md5 } from "ts-md5";
 import type { PineconeRecord } from "@pinecone-database/pinecone";
+import { insetFile } from "@/index";
 
 const indexName = 'chat-bot';
 const dimension = 1024;
@@ -53,6 +54,8 @@ export async function POST(req: Request) {
         const res = await Promise.all(splitDocs.map(chunks => embedChunks(chunks)))
         const totalRecords = res.flat().length;
         console.log(`Uploaded ${totalRecords} records to Pinecone`);
+        //4.保存到数据库里
+        await insetFile(file.name, Md5.hashStr(file.name))
         //结束
         return NextResponse.json({
             message: 'File uploaded successfully',
